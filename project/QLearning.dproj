@@ -193,12 +193,12 @@
         <DelphiCompile Include="$(MainSource)">
             <MainSource>MainSource</MainSource>
         </DelphiCompile>
-        <DCCReference Include="..\src\view\U_Main.View.pas">
+        <DCCReference Include="..\src\view\U_Main.pas">
             <Form>MainView</Form>
             <FormType>fmx</FormType>
         </DCCReference>
-        <DCCReference Include="..\src\dto\U_States.dto.pas"/>
-        <DCCReference Include="..\src\dto\U_Actions.dto.pas"/>
+        <DCCReference Include="..\src\dto\U_States.pas"/>
+        <DCCReference Include="..\src\dto\U_Actions.pas"/>
         <DCCReference Include="..\src\methods\U_Learning.pas"/>
         <BuildConfiguration Include="Release">
             <Key>Cfg_2</Key>
@@ -1021,11 +1021,6 @@
             <Platforms>
                 <Platform value="Android">True</Platform>
                 <Platform value="Android64">True</Platform>
-                <Platform value="iOSDevice32">False</Platform>
-                <Platform value="iOSDevice64">False</Platform>
-                <Platform value="iOSSimulator">False</Platform>
-                <Platform value="OSX32">False</Platform>
-                <Platform value="OSX64">False</Platform>
                 <Platform value="Win32">True</Platform>
                 <Platform value="Win64">True</Platform>
             </Platforms>

@@ -1,9 +1,9 @@
-unit U_States.dto;
+unit U_States;
 
 interface
 
 uses
-  System.Generics.Collections, FMX.Objects, FMX.Types, U_Actions.dto,
+  System.Generics.Collections, FMX.Objects, FMX.Types, U_Actions,
   System.SysUtils, System.UITypes;
 
 type
@@ -37,7 +37,7 @@ type
   public
     procedure Add(value : TRectangle);
     function getState(name : String) : TState; Overload;
-    function getState(X, Y : Single) : TState; Overload;
+    function getState(position : TPosition) : TState; Overload;
 
 
   end;
@@ -130,7 +130,7 @@ begin
 
 end;
 
-function TStateList.getState(X, Y : Single): TState;
+function TStateList.getState(position: TPosition): TState;
 var
   state: TState;
 
@@ -138,13 +138,14 @@ begin
   Result := nil;
   for state in Self do
   begin
-    if ((state.Position.X = X) and
-        (state.Position.Y = Y)) then
+    if ((state.Position.X = position.X) and
+        (state.Position.Y = position.Y)) then
     begin
       Result := state;
       Exit;
     end;
   end;
+
 
 end;
 

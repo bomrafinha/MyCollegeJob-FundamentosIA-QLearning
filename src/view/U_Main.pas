@@ -1,11 +1,11 @@
-unit U_Main.View;
+unit U_Main;
 
 interface
 
 uses
   System.SysUtils, System.Types, System.UITypes, System.Classes, System.Variants,
   FMX.Types, FMX.Controls, FMX.Forms, FMX.Graphics, FMX.Dialogs, FMX.Objects,
-  FMX.Layouts, FMX.Effects, U_Learning.methods;
+  FMX.Layouts, FMX.Effects, U_Learning;
 
 type
   TMainView = class(TForm)

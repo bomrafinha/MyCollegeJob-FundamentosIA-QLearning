@@ -1,9 +1,9 @@
-unit U_Learning.methods;
+unit U_Learning;
 
 interface
 
 uses
-  U_States.dto, System.Classes, FMX.Objects, FMX.Types, Winapi.Windows,
+  U_States, System.Classes, FMX.Objects, FMX.Types, Winapi.Windows,
   System.Types;
 
 type
@@ -12,12 +12,17 @@ type
     var
       fStateList : TStateList;
       fCurrentState : TState;
-      fTimer : TTimer;
+      cima : Integer;
+      baixo : Integer;
+      direita : Integer;
+      esquerda : Integer;
 
     procedure createStateList(AOwner : TComponent);
     procedure fixedState();
-    procedure changeState(X, Y : Single);
+    procedure changeState(position : TPosition);
     procedure toUp();
+    procedure toDown();
+    procedure toRigth();
     procedure toLeft();
 
     procedure testeTimer(Sender : TObject);
@@ -31,12 +36,12 @@ implementation
 
 { TLearning }
 
-procedure TLearning.changeState(X, Y : Single);
+procedure TLearning.changeState(position : TPosition);
 begin
-  if fStateList.getState(X, Y) <> nil then
+  if fStateList.getState(position) <> nil then
   begin
     fCurrentState.OnNode := False;
-    fCurrentState := fStateList.getState(X, Y);
+    fCurrentState := fStateList.getState(position);
     fCurrentState.OnNode := True;
 
   end;
@@ -53,11 +58,16 @@ begin
   Self.createStateList(AOwner);
   Self.fixedState;
 
-   timer := TTimer.Create(nil);
-   timer.OnTimer := testeTimer;
-   timer.Interval := 1000;
-   timer.Enabled := True;
 
+  cima := 5;
+  baixo := 3;
+  direita := 1;
+  esquerda := 4;
+
+  timer := TTimer.Create(nil);
+  timer.OnTimer := testeTimer;
+  timer.Interval := 100;
+  timer.Enabled := True;
 
 end;
 
@@ -71,10 +81,6 @@ begin
     if AOwner.Components[I] is TRectangle then
     begin
       fStateList.Add(TRectangle(AOwner.Components[I]));
-    end;
-    if AOwner.Components[I] is TTimer then
-    begin
-      fTimer := TTimer(AOwner.Components[I]);
     end;
 
   end;
@@ -104,22 +110,90 @@ end;
 
 procedure TLearning.testeTimer(Sender: TObject);
 begin
-  if fCurrentState.Position.Y <> 168 then
+  if cima > 0 then
   begin
     Self.toUp;
-  end else begin
-    if fCurrentState.Position.X <> 704 then
-    begin
-      Self.toLeft;
-    end else begin
-      TTimer(Sender).Enabled := False;
-    end;
+    dec(cima, 1);
+    Exit;
   end;
+  if direita > 0 then
+  begin
+    Self.toRigth;
+    if direita = 1 then
+    begin
+      cima := 3;
+    end;
+    dec(direita, 1);
+    Exit;
+  end;
+  if esquerda > 0 then
+  begin
+    Self.toLeft;
+    dec(esquerda, 1);
+    Exit;
+  end;
+  if baixo > 0 then
+  begin
+    Self.toDown;
+    if baixo = 1 then
+    begin
+      esquerda := 4;
+    end;
+    dec(baixo, 1);
+    Exit;
+  end;
+  TTimer(Sender).Enabled := False;
+end;
+
+procedure TLearning.toDown;
+begin
+  changeState(
+    TPosition.Create(
+      TPointF.Create(
+        fCurrentState.Position.X,
+        fCurrentState.Position.Y + 42
+      )
+    )
+  );
+
+end;
+
+procedure TLearning.toLeft;
+begin
+  changeState(
+    TPosition.Create(
+      TPointF.Create(
+        fCurrentState.Position.X + 64,
+        fCurrentState.Position.Y
+      )
+    )
+  );
+
+end;
+
+procedure TLearning.toRigth;
+begin
+  changeState(
+    TPosition.Create(
+      TPointF.Create(
+        fCurrentState.Position.X - 64,
+        fCurrentState.Position.Y
+      )
+    )
+  );
+
 end;
 
 procedure TLearning.toUp;
 begin
-  changeState(fCurrentState.Position.X, fCurrentState.Position.Y - 42);
+  changeState(
+    TPosition.Create(
+      TPointF.Create(
+        fCurrentState.Position.X,
+        fCurrentState.Position.Y - 42
+      )
+    )
+  );
 
 end;
 
