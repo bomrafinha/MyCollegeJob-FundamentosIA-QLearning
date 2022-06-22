@@ -4,28 +4,42 @@ interface
 
 uses
   U_States, System.Classes, FMX.Objects, FMX.Types, Winapi.Windows,
-  System.Types;
+  System.Types, FMX.StdCtrls;
 
 type
   TLearning = class(TInterfacedObject)
   private
     var
+      fTimedLearning : TTimer;
       fStateList : TStateList;
       fCurrentState : TState;
+      fStepByStep : TSwitch;
+      fSpeed : TTrackBar;
+      fLearn : TSpeedButton;
+      fExecute : TSpeedButton;
+      fEnd : boolean;
+
+
       cima : Integer;
       baixo : Integer;
       direita : Integer;
       esquerda : Integer;
 
     procedure createStateList(AOwner : TComponent);
+    procedure getControlElements(AOwner : TComponent);
+    procedure increaseSpeed(Sender : TObject);
+    procedure startPosition();
+    procedure startLearning(Sender : TObject);
+    procedure loop(Sender : TObject);
+
     procedure fixedState();
     procedure changeState(position : TPosition);
+
     procedure toUp();
     procedure toDown();
     procedure toRigth();
     procedure toLeft();
 
-    procedure testeTimer(Sender : TObject);
 
   public
     constructor Create(AOwner : TComponent);
@@ -49,25 +63,16 @@ begin
 end;
 
 constructor TLearning.Create(AOwner: TComponent);
-var
-  timer : TTimer;
-
 begin
   inherited Create();
+  Self.fTimedLearning := TTimer.Create(nil);
+  Self.fTimedLearning.Enabled := False;
+  Self.fTimedLearning.OnTimer := loop;
   fStateList := TStateList.Create();
   Self.createStateList(AOwner);
+  Self.getControlElements(AOwner);
   Self.fixedState;
-
-
-  cima := 5;
-  baixo := 3;
-  direita := 1;
-  esquerda := 4;
-
-  timer := TTimer.Create(nil);
-  timer.OnTimer := testeTimer;
-  timer.Interval := 100;
-  timer.Enabled := True;
+  Self.fEnd := False;
 
 end;
 
@@ -108,8 +113,90 @@ begin
 
 end;
 
-procedure TLearning.testeTimer(Sender: TObject);
+procedure TLearning.getControlElements(AOwner: TComponent);
+var
+  I: Integer;
+
 begin
+  for I := 0 to AOwner.ComponentCount - 1 do
+  begin
+    if AOwner.Components[I] is TSwitch then
+    begin
+      if AOwner.Components[I].Name = 'sStepByStep' then
+      begin
+        fStepByStep := TSwitch(AOwner.Components[I]);
+      end;
+    end;
+    if AOwner.Components[I] is TSpeedButton then
+    begin
+      if AOwner.Components[I].Name = 'sbLearn' then
+      begin
+        fLearn := TSpeedButton(AOwner.Components[I]);
+        fLearn.OnClick := startLearning;
+      end;
+      if AOwner.Components[I].Name = 'sbExecute' then
+      begin
+        fExecute := TSpeedButton(AOwner.Components[I]);
+//        fExecute.OnClick := startLearning;
+      end;
+    end;
+    if AOwner.Components[I] is TTrackBar then
+    begin
+      if AOwner.Components[I].Name = 'tbSpeed' then
+      begin
+        fSpeed := TTrackBar(AOwner.Components[I]);
+        fSpeed.OnChange := increaseSpeed;
+      end;
+    end;
+
+  end;
+
+end;
+
+procedure TLearning.increaseSpeed(Sender: TObject);
+begin
+  fTimedLearning.Interval := Trunc(fSpeed.Value);
+
+end;
+
+procedure TLearning.startLearning(Sender: TObject);
+begin
+  cima := 5;
+  baixo := 3;
+  direita := 1;
+  esquerda := 4;
+  startPosition();
+  fStepByStep.Enabled := False;
+  fLearn.Enabled := False;
+  fExecute.Enabled := False;
+  if fStepByStep.isChecked then
+  begin
+    fTimedLearning.Interval := Trunc(fSpeed.Value);
+    fTimedLearning.Enabled := True;
+  end else begin
+    while not fEnd do
+    begin
+      loop(nil);
+    end;
+    fStepByStep.Enabled := True;
+    fLearn.Enabled := True;
+    fExecute.Enabled := True;
+  end;
+
+end;
+
+procedure TLearning.startPosition;
+begin
+  changeState(
+    TPosition.Create(
+      TPointF.Create(256, 378)
+    )
+  );
+end;
+
+procedure TLearning.loop(Sender: TObject);
+begin
+  {$region Q Learning aqui}
   if cima > 0 then
   begin
     Self.toUp;
@@ -142,7 +229,19 @@ begin
     dec(baixo, 1);
     Exit;
   end;
-  TTimer(Sender).Enabled := False;
+  {$endregion}
+  if fStepByStep.IsChecked then
+  begin
+    TTimer(Sender).Enabled := False;
+    fStepByStep.Enabled := True;
+    fLearn.Enabled := True;
+    fExecute.Enabled := True;
+  end else begin
+    fEnd := true;
+    fStepByStep.Enabled := True;
+    fLearn.Enabled := True;
+    fExecute.Enabled := True;
+  end;
 end;
 
 procedure TLearning.toDown;

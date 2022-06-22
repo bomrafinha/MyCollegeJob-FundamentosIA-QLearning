@@ -5,11 +5,11 @@ interface
 uses
   System.SysUtils, System.Types, System.UITypes, System.Classes, System.Variants,
   FMX.Types, FMX.Controls, FMX.Forms, FMX.Graphics, FMX.Dialogs, FMX.Objects,
-  FMX.Layouts, FMX.Effects, U_Learning;
+  FMX.Layouts, FMX.Effects, U_Learning, FMX.Controls.Presentation, FMX.StdCtrls;
 
 type
   TMainView = class(TForm)
-    Layout1: TLayout;
+    lHearder: TLayout;
     R69: TRectangle;
     R80: TRectangle;
     R67: TRectangle;
@@ -74,7 +74,7 @@ type
     R31: TRectangle;
     R32: TRectangle;
     R17: TRectangle;
-    FlowLayout1: TFlowLayout;
+    flBoard: TFlowLayout;
     R13: TRectangle;
     R14: TRectangle;
     R15: TRectangle;
@@ -92,6 +92,12 @@ type
     R03: TRectangle;
     R04: TRectangle;
     ShadowEffect1: TShadowEffect;
+    sStepByStep: TSwitch;
+    sbLearn: TSpeedButton;
+    ShadowEffect2: TShadowEffect;
+    sbExecute: TSpeedButton;
+    ShadowEffect3: TShadowEffect;
+    tbSpeed: TTrackBar;
     procedure FormShow(Sender: TObject);
   private
     var
