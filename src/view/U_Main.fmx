@@ -51,13 +51,13 @@ object MainView: TMainView
     end
     object tbSpeed: TTrackBar
       CanParentFocus = True
-      Max = 1000.000000000000000000
+      Max = 150.000000000000000000
       Min = 5.000000000000000000
       Orientation = Horizontal
       Position.X = 632.000000000000000000
       Position.Y = 72.000000000000000000
       TabOrder = 3
-      Value = 100.000000000000000000
+      Value = 75.000000000000000000
     end
   end
   object flBoard: TFlowLayout

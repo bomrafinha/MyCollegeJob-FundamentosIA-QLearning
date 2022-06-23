@@ -3,15 +3,18 @@ unit U_Learning;
 interface
 
 uses
-  U_States, System.Classes, FMX.Objects, FMX.Types, Winapi.Windows,
-  System.Types, FMX.StdCtrls;
+  U_States, System.Classes, FMX.Objects, FMX.Types, Winapi.Windows, System.Math,
+  System.Types, FMX.StdCtrls, U_PositionList, FMX.Dialogs, System.SysUtils;
 
 type
   TLearning = class(TInterfacedObject)
   private
+    const
+      gamma : Single = 0.8;
     var
       fTimedLearning : TTimer;
       fStateList : TStateList;
+      fWay : TPositionList;
       fCurrentState : TState;
       fStepByStep : TSwitch;
       fSpeed : TTrackBar;
@@ -27,19 +30,18 @@ type
 
     procedure createStateList(AOwner : TComponent);
     procedure getControlElements(AOwner : TComponent);
+    procedure fixedState();
     procedure increaseSpeed(Sender : TObject);
     procedure startPosition();
     procedure startLearning(Sender : TObject);
     procedure loop(Sender : TObject);
+    procedure changeState(position : TPosition; direction : Integer);
+    procedure learn();
 
-    procedure fixedState();
-    procedure changeState(position : TPosition);
-
-    procedure toUp();
-    procedure toDown();
-    procedure toRigth();
-    procedure toLeft();
-
+    function generateDirection() : Integer;
+    function getDirection(value : Integer) : TPosition;
+    function whichDirection(currentPosition, previousPosition : TPosition) : Integer;
+    function setReward(direction : Integer; reward : Single) : Boolean;
 
   public
     constructor Create(AOwner : TComponent);
@@ -50,14 +52,35 @@ implementation
 
 { TLearning }
 
-procedure TLearning.changeState(position : TPosition);
+procedure TLearning.changeState(position : TPosition; direction : Integer);
 begin
-  if fStateList.getState(position) <> nil then
+  if fStateList.getState(position) = nil then
   begin
-    fCurrentState.OnNode := False;
-    fCurrentState := fStateList.getState(position);
-    fCurrentState.OnNode := True;
-
+    case direction of
+      0: fCurrentState.Actions.Up := -100;
+      1: fCurrentState.Actions.Down := -100;
+      2: fCurrentState.Actions.Right := -100;
+      3: fCurrentState.Actions.Left := -100;
+    end;
+    Exit;
+  end;
+  if fStateList.getState(position).Reward < 0 then
+  begin
+    case direction of
+      0: fCurrentState.Actions.Up := -100;
+      1: fCurrentState.Actions.Down := -100;
+      2: fCurrentState.Actions.Right := -100;
+      3: fCurrentState.Actions.Left := -100;
+    end;
+    Exit;
+  end;
+  fCurrentState.OnNode := False;
+  fCurrentState := fStateList.getState(position);
+  fCurrentState.OnNode := True;
+  fWay.Add(fCurrentState.Position);
+  if fStateList.getState(position).Reward >= 100 then
+  begin
+    fEnd := True;
   end;
 
 end;
@@ -69,10 +92,10 @@ begin
   Self.fTimedLearning.Enabled := False;
   Self.fTimedLearning.OnTimer := loop;
   fStateList := TStateList.Create();
+  fWay := TPositionList.Create();
   Self.createStateList(AOwner);
   Self.getControlElements(AOwner);
   Self.fixedState;
-  Self.fEnd := False;
 
 end;
 
@@ -110,6 +133,34 @@ begin
   fStateList.getState('S80').Reward := -100;
   fStateList.getState('S01').OnNode := True;
   fCurrentState := fStateList.getState('S01');
+
+end;
+
+function TLearning.generateDirection: Integer;
+var
+  generated : Boolean;
+
+begin
+
+  //Criar função que retorna quantidade de preenchimento;
+
+  //Se nenhuma ação preenchida -> Só aleatório
+  //Se uma ação preenchida aleatório nas outras 3
+  //Se duas ações preenchidas aleatório entre aleatório e seguir caminho]
+  //Se três ações preenchidas seguir na não preenchida
+  //Se todas as ções preenchidas seguir no caminho de maior valor
+  Randomize();
+  generated := False;
+  while not generated do
+  begin
+    Result := Random(4);
+    case Result of
+      0:if fCurrentState.Actions.Up >= 0 then generated := True;
+      1:if fCurrentState.Actions.Down >= 0 then generated := True;
+      2:if fCurrentState.Actions.Right >= 0 then generated := True;
+      3:if fCurrentState.Actions.Left >= 0 then generated := True;
+    end;
+  end;
 
 end;
 
@@ -159,16 +210,107 @@ begin
 
 end;
 
+function TLearning.getDirection(value: Integer): TPosition;
+begin
+  Result := nil;
+  case value of
+    0: //toTop
+    begin
+      Result :=
+      TPosition.Create(
+        TPointF.Create(
+          fCurrentState.Position.X,
+          fCurrentState.Position.Y - 42
+        )
+      );
+    end;
+    1: //toDown
+    begin
+      Result :=
+      TPosition.Create(
+        TPointF.Create(
+          fCurrentState.Position.X,
+          fCurrentState.Position.Y + 42
+        )
+      );
+    end;
+    2: //toRigth
+    begin
+      Result :=
+      TPosition.Create(
+        TPointF.Create(
+          fCurrentState.Position.X - 64,
+          fCurrentState.Position.Y
+        )
+      );
+    end;
+    3: //toLeft
+    begin
+      Result :=
+      TPosition.Create(
+        TPointF.Create(
+          fCurrentState.Position.X + 64,
+          fCurrentState.Position.Y
+        )
+      );
+    end;
+  end;
+
+end;
+
+function TLearning.setReward(direction : Integer; reward : Single) : Boolean;
+begin
+  Result := False;
+  case direction of
+    0:
+    begin
+      if reward > fCurrentState.Actions.Up then
+      begin
+        fCurrentState.Actions.Up := reward;
+        Result := True;
+      end;
+    end;
+    1:
+    begin
+      if reward > fCurrentState.Actions.Down then
+      begin
+        fCurrentState.Actions.Down := reward;
+        Result := True;
+      end;
+    end;
+    2:
+    begin
+      if reward > fCurrentState.Actions.Right then
+      begin
+        fCurrentState.Actions.Right := reward;
+        Result := True;
+      end;
+    end;
+    3:
+    begin
+      if reward > fCurrentState.Actions.Left then
+      begin
+        fCurrentState.Actions.Left := reward;
+        Result := True;
+      end;
+    end;
+  end;
+end;
+
 procedure TLearning.startLearning(Sender: TObject);
 begin
   cima := 5;
   baixo := 3;
   direita := 1;
   esquerda := 4;
+
+  fWay.Clear;
   startPosition();
+  fWay.Add(fCurrentState.Position);
   fStepByStep.Enabled := False;
   fLearn.Enabled := False;
   fExecute.Enabled := False;
+  Self.fEnd := False;
   if fStepByStep.isChecked then
   begin
     fTimedLearning.Interval := Trunc(fSpeed.Value);
@@ -187,25 +329,73 @@ end;
 
 procedure TLearning.startPosition;
 begin
-  changeState(
-    TPosition.Create(
-      TPointF.Create(256, 378)
-    )
-  );
+  fCurrentState.OnNode := False;
+  fCurrentState := fStateList.getState(TPosition.Create(TPointF.Create(256, 378)));
+  fCurrentState.OnNode := True;
+
+end;
+
+function TLearning.whichDirection(currentPosition, previousPosition: TPosition): Integer;
+begin
+  Result := -1;
+  if currentPosition.Y - previousPosition.Y < 0 then Result := 0;
+  if currentPosition.Y - previousPosition.Y > 0 then Result := 1;
+  if currentPosition.X - previousPosition.X < 0 then Result := 2;
+  if currentPosition.X - previousPosition.X > 0 then Result := 3;
+
+end;
+
+procedure TLearning.learn;
+var
+  currentPosition: TPosition;
+  previousPosition: TPosition;
+  direction : Integer;
+  reward : Single;
+  I: Integer;
+
+begin
+  reward := fCurrentState.Reward;
+  for I := fWay.Count - 1 downto 1 do
+  begin
+    currentPosition := fWay[I];
+    previousPosition := fWay[I-1];
+    direction := whichDirection(currentPosition, previousPosition);
+    fCurrentState := fStateList.getState(fWay[I-1]);
+    reward := gamma * reward;
+    if setReward(direction, reward) then
+    begin
+      fCurrentState.Reward := reward;
+    end;
+  end;
 end;
 
 procedure TLearning.loop(Sender: TObject);
+var
+  direction : Integer;
+
 begin
+  if fEnd then
+  begin
+    if fStepByStep.IsChecked then
+    begin
+      TTimer(Sender).Enabled := False;
+      fStepByStep.Enabled := True;
+      fLearn.Enabled := True;
+      fExecute.Enabled := True;
+      learn();
+      Exit;
+    end;
+  end;
   {$region Q Learning aqui}
   if cima > 0 then
   begin
-    Self.toUp;
+  changeState(getDirection(0), 0);
     dec(cima, 1);
     Exit;
   end;
   if direita > 0 then
   begin
-    Self.toRigth;
+  changeState(getDirection(2), 2);
     if direita = 1 then
     begin
       cima := 3;
@@ -215,13 +405,13 @@ begin
   end;
   if esquerda > 0 then
   begin
-    Self.toLeft;
+  changeState(getDirection(3), 3);
     dec(esquerda, 1);
     Exit;
   end;
   if baixo > 0 then
   begin
-    Self.toDown;
+  changeState(getDirection(1), 1);
     if baixo = 1 then
     begin
       esquerda := 4;
@@ -230,69 +420,9 @@ begin
     Exit;
   end;
   {$endregion}
-  if fStepByStep.IsChecked then
-  begin
-    TTimer(Sender).Enabled := False;
-    fStepByStep.Enabled := True;
-    fLearn.Enabled := True;
-    fExecute.Enabled := True;
-  end else begin
-    fEnd := true;
-    fStepByStep.Enabled := True;
-    fLearn.Enabled := True;
-    fExecute.Enabled := True;
-  end;
-end;
 
-procedure TLearning.toDown;
-begin
-  changeState(
-    TPosition.Create(
-      TPointF.Create(
-        fCurrentState.Position.X,
-        fCurrentState.Position.Y + 42
-      )
-    )
-  );
-
-end;
-
-procedure TLearning.toLeft;
-begin
-  changeState(
-    TPosition.Create(
-      TPointF.Create(
-        fCurrentState.Position.X + 64,
-        fCurrentState.Position.Y
-      )
-    )
-  );
-
-end;
-
-procedure TLearning.toRigth;
-begin
-  changeState(
-    TPosition.Create(
-      TPointF.Create(
-        fCurrentState.Position.X - 64,
-        fCurrentState.Position.Y
-      )
-    )
-  );
-
-end;
-
-procedure TLearning.toUp;
-begin
-  changeState(
-    TPosition.Create(
-      TPointF.Create(
-        fCurrentState.Position.X,
-        fCurrentState.Position.Y - 42
-      )
-    )
-  );
+//  direction := generateDirection();
+//  changeState(getDirection(direction), direction);
 
 end;
 

@@ -5,18 +5,18 @@ type
   TActions = class(TInterfacedObject)
   private
     var
-      fUp : Integer;
-      fDown : Integer;
-      fLeft : Integer;
-      fRight : Integer;
+      fUp : Single;
+      fDown : Single;
+      fLeft : Single;
+      fRight : Single;
 
   public
     constructor Create();
 
-    property Up : Integer read fUp write fUp;
-    property Down : Integer read fDown write fDown;
-    property Left : Integer read fLeft write fLeft;
-    property Right : Integer read fRight write fRight;
+    property Up : Single read fUp write fUp;
+    property Down : Single read fDown write fDown;
+    property Left : Single read fLeft write fLeft;
+    property Right : Single read fRight write fRight;
 
   end;
 

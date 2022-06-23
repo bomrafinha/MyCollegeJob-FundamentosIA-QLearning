@@ -4,11 +4,14 @@ interface
 
 uses
   System.Generics.Collections, FMX.Objects, FMX.Types, U_Actions,
-  System.SysUtils, System.UITypes;
+  System.SysUtils, System.UITypes, System.Types, System.Math;
 
 type
   TState = class(TInterfacedObject)
   private
+    const
+      cGreen : Integer = 100;
+      
     var
       fName : String;
       fRectangle : TRectangle;
@@ -17,6 +20,8 @@ type
       fOnNode : Boolean;
       fActions : TActions;
 
+    function getColorRGB(R, G, B : Integer) : TAlphaColor;
+    function getRewardColor(reward : Single) : Integer;
     function getName(value : String) : String;
     procedure setOnNode(const Value: Boolean);
     procedure setReward(const Value: Single);
@@ -35,7 +40,7 @@ type
 
   TStateList = class(TObjectList<TState>)
   public
-    procedure Add(value : TRectangle);
+    procedure Add(value : TRectangle); Overload;
     function getState(name : String) : TState; Overload;
     function getState(position : TPosition) : TState; Overload;
 
@@ -57,9 +62,31 @@ begin
   Self.fActions := TActions.Create();
 end;
 
+function TState.getColorRGB(R, G, B: Integer): TAlphaColor;
+var
+  color: TAlphaColorRec;
+  
+begin 
+  color.R := R;
+  color.G := G;
+  color.B := B;
+  color.A := 255;
+
+  Result := TAlphaColor(color);
+
+end;
+
 function TState.getName(value: String): String;
 begin
   Result := StringReplace(value, 'R', 'S', [rfReplaceAll, rfIgnoreCase]);
+
+end;
+
+function TState.getRewardColor(reward: Single): Integer;
+begin
+  reward := 100 - reward;
+  reward := (cGreen * reward/100) + cGreen;
+  Result := Trunc(reward);
 
 end;
 
@@ -77,7 +104,7 @@ begin
         Fill.Color := TAlphaColors.Black;
       end else if fReward >= 100 then
       begin
-        Fill.Color := TAlphaColors.Green;
+        Fill.Color := getColorRGB(0,cGreen,0);
       end else if fReward = 0 then
       begin
         Fill.Color := TAlphaColors.Azure;
@@ -97,10 +124,13 @@ begin
       Fill.Color := TAlphaColors.Black;
     end else if Value >= 100 then
     begin
-      Fill.Color := TAlphaColors.Green;
+      Fill.Color := getColorRGB(0,cGreen,0);
     end else if Value = 0 then
     begin
       Fill.Color := TAlphaColors.Azure;
+    end else if ((Value > 0) and (Value < 100)) then
+    begin
+      Fill.Color := getColorRGB(0,getRewardColor(Value),0);
     end;
     UpdateEffects;
   end;
@@ -119,6 +149,7 @@ var
   state: TState;
 
 begin
+  Result := nil;
   for state in Self do
   begin
     if state.Name.Equals(name) then
