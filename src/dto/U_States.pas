@@ -10,7 +10,7 @@ type
   TState = class(TInterfacedObject)
   private
     const
-      cGreen : Integer = 100;
+      cGamaColor : Integer = 255;
       
     var
       fName : String;
@@ -20,7 +20,7 @@ type
       fOnNode : Boolean;
       fActions : TActions;
 
-    function getColorRGB(R, G, B : Integer) : TAlphaColor;
+    function getColorRGB(R, G, B, A : Integer) : TAlphaColor;
     function getRewardColor(reward : Single) : Integer;
     function getName(value : String) : String;
     procedure setOnNode(const Value: Boolean);
@@ -62,7 +62,7 @@ begin
   Self.fActions := TActions.Create();
 end;
 
-function TState.getColorRGB(R, G, B: Integer): TAlphaColor;
+function TState.getColorRGB(R, G, B, A : Integer): TAlphaColor;
 var
   color: TAlphaColorRec;
   
@@ -70,7 +70,7 @@ begin
   color.R := R;
   color.G := G;
   color.B := B;
-  color.A := 255;
+  color.A := A;
 
   Result := TAlphaColor(color);
 
@@ -84,8 +84,8 @@ end;
 
 function TState.getRewardColor(reward: Single): Integer;
 begin
-  reward := 100 - reward;
-  reward := (cGreen * reward/100) + cGreen;
+  reward := reward - 100;
+  reward := (cGamaColor * reward / 100) - cGamaColor;
   Result := Trunc(reward);
 
 end;
@@ -104,11 +104,14 @@ begin
         Fill.Color := TAlphaColors.Black;
       end else if fReward >= 100 then
       begin
-        Fill.Color := getColorRGB(0,cGreen,0);
+        Fill.Color := getColorRGB(0, 128, 0, cGamaColor);
       end else if fReward = 0 then
       begin
         Fill.Color := TAlphaColors.Azure;
-      end;
+    end else if ((fReward > 0) and (fReward < 100)) then
+    begin
+      Fill.Color := getColorRGB(0, 128, 0, getRewardColor(fReward));
+    end;
     end;
     UpdateEffects;
   end;
@@ -124,13 +127,13 @@ begin
       Fill.Color := TAlphaColors.Black;
     end else if Value >= 100 then
     begin
-      Fill.Color := getColorRGB(0,cGreen,0);
+      Fill.Color := getColorRGB(0, 128, 0, cGamaColor);
     end else if Value = 0 then
     begin
       Fill.Color := TAlphaColors.Azure;
     end else if ((Value > 0) and (Value < 100)) then
     begin
-      Fill.Color := getColorRGB(0,getRewardColor(Value),0);
+      Fill.Color := getColorRGB(0, 128, 0, getRewardColor(Value));
     end;
     UpdateEffects;
   end;

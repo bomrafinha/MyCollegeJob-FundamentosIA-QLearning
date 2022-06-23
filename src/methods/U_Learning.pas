@@ -22,12 +22,6 @@ type
       fExecute : TSpeedButton;
       fEnd : boolean;
 
-
-      cima : Integer;
-      baixo : Integer;
-      direita : Integer;
-      esquerda : Integer;
-
     procedure createStateList(AOwner : TComponent);
     procedure getControlElements(AOwner : TComponent);
     procedure fixedState();
@@ -38,6 +32,8 @@ type
     procedure changeState(position : TPosition; direction : Integer);
     procedure learn();
 
+    function filledActions() : Integer;
+    function getBiggerAction() : Integer;
     function generateDirection() : Integer;
     function getDirection(value : Integer) : TPosition;
     function whichDirection(currentPosition, previousPosition : TPosition) : Integer;
@@ -115,6 +111,16 @@ begin
 
 end;
 
+function TLearning.filledActions: Integer;
+begin
+  Result := 0;
+  if fCurrentState.Actions.Up <> 0 then Result := Result + 1;
+  if fCurrentState.Actions.Down <> 0 then Result := Result + 1;
+  if fCurrentState.Actions.Right <> 0 then Result := Result + 1;
+  if fCurrentState.Actions.Left <> 0 then Result := Result + 1;
+
+end;
+
 procedure TLearning.fixedState;
 begin
   fStateList.getState('S32').Reward := 100;
@@ -139,27 +145,87 @@ end;
 function TLearning.generateDirection: Integer;
 var
   generated : Boolean;
+  filled : Integer;
 
 begin
+  filled := filledActions();
 
-  //Criar função que retorna quantidade de preenchimento;
-
-  //Se nenhuma ação preenchida -> Só aleatório
-  //Se uma ação preenchida aleatório nas outras 3
-  //Se duas ações preenchidas aleatório entre aleatório e seguir caminho]
-  //Se três ações preenchidas seguir na não preenchida
-  //Se todas as ções preenchidas seguir no caminho de maior valor
-  Randomize();
-  generated := False;
-  while not generated do
-  begin
-    Result := Random(4);
-    case Result of
-      0:if fCurrentState.Actions.Up >= 0 then generated := True;
-      1:if fCurrentState.Actions.Down >= 0 then generated := True;
-      2:if fCurrentState.Actions.Right >= 0 then generated := True;
-      3:if fCurrentState.Actions.Left >= 0 then generated := True;
+  case filled of
+    0:
+    begin
+      Randomize();
+      generated := False;
+      while not generated do
+      begin
+        Result := Random(4);
+        case Result of
+          0:if fCurrentState.Actions.Up >= 0 then generated := True;
+          1:if fCurrentState.Actions.Down >= 0 then generated := True;
+          2:if fCurrentState.Actions.Right >= 0 then generated := True;
+          3:if fCurrentState.Actions.Left >= 0 then generated := True;
+        end;
+      end;
     end;
+    1:
+    begin
+      Randomize();
+      generated := False;
+      while not generated do
+      begin
+        Result := Random(4);
+        case Result of
+          0:if fCurrentState.Actions.Up = 0 then generated := True;
+          1:if fCurrentState.Actions.Down = 0 then generated := True;
+          2:if fCurrentState.Actions.Right = 0 then generated := True;
+          3:if fCurrentState.Actions.Left = 0 then generated := True;
+        end;
+      end;
+    end;
+    2, 3:
+    begin
+      Randomize();
+      case Random(10) of
+        0, 1, 2: Result := getBiggerAction();
+        else begin
+          generated := False;
+          while not generated do
+          begin
+            Result := Random(4);
+            case Result of
+              0:if fCurrentState.Actions.Up = 0 then generated := True;
+              1:if fCurrentState.Actions.Down = 0 then generated := True;
+              2:if fCurrentState.Actions.Right = 0 then generated := True;
+              3:if fCurrentState.Actions.Left = 0 then generated := True;
+            end;
+          end;
+        end;
+      end;
+    end;
+    4: Result := getBiggerAction();
+  end;
+
+end;
+
+function TLearning.getBiggerAction: Integer;
+var
+  reward : Single;
+
+begin
+  reward := fCurrentState.Actions.Up;
+  Result := 0;
+  if fCurrentState.Actions.Down > reward then
+  begin
+    reward := fCurrentState.Actions.Down;
+    Result := 1;
+  end;
+  if fCurrentState.Actions.Right > reward then
+  begin
+    reward := fCurrentState.Actions.Right;
+    Result := 2;
+  end;
+  if fCurrentState.Actions.Left > reward then
+  begin
+    Result := 3;
   end;
 
 end;
@@ -299,11 +365,6 @@ end;
 
 procedure TLearning.startLearning(Sender: TObject);
 begin
-  cima := 5;
-  baixo := 3;
-  direita := 1;
-  esquerda := 4;
-
   fWay.Clear;
   startPosition();
   fWay.Add(fCurrentState.Position);
@@ -364,7 +425,10 @@ begin
     reward := gamma * reward;
     if setReward(direction, reward) then
     begin
-      fCurrentState.Reward := reward;
+      if reward > fCurrentState.Reward then
+      begin
+        fCurrentState.Reward := reward;
+      end;
     end;
   end;
 end;
@@ -386,43 +450,9 @@ begin
       Exit;
     end;
   end;
-  {$region Q Learning aqui}
-  if cima > 0 then
-  begin
-  changeState(getDirection(0), 0);
-    dec(cima, 1);
-    Exit;
-  end;
-  if direita > 0 then
-  begin
-  changeState(getDirection(2), 2);
-    if direita = 1 then
-    begin
-      cima := 3;
-    end;
-    dec(direita, 1);
-    Exit;
-  end;
-  if esquerda > 0 then
-  begin
-  changeState(getDirection(3), 3);
-    dec(esquerda, 1);
-    Exit;
-  end;
-  if baixo > 0 then
-  begin
-  changeState(getDirection(1), 1);
-    if baixo = 1 then
-    begin
-      esquerda := 4;
-    end;
-    dec(baixo, 1);
-    Exit;
-  end;
-  {$endregion}
 
-//  direction := generateDirection();
-//  changeState(getDirection(direction), direction);
+  direction := generateDirection();
+  changeState(getDirection(direction), direction);
 
 end;
 
