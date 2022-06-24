@@ -11,23 +11,29 @@ type
   private
     const
       gamma : Single = 0.8;
+      isWall : Boolean = False;
+
     var
       fTimedLearning : TTimer;
       fStateList : TStateList;
       fWay : TPositionList;
+      fPreviousWay : TPositionList;
       fCurrentState : TState;
       fStepByStep : TSwitch;
       fSpeed : TTrackBar;
       fLearn : TSpeedButton;
       fExecute : TSpeedButton;
+      fEndEpisode : boolean;
       fEnd : boolean;
+      fEpisodes : Integer;
 
+    procedure onClickLearn(Sender : TObject);
     procedure createStateList(AOwner : TComponent);
     procedure getControlElements(AOwner : TComponent);
     procedure fixedState();
     procedure increaseSpeed(Sender : TObject);
     procedure startPosition();
-    procedure startLearning(Sender : TObject);
+    procedure startLearning();
     procedure loop(Sender : TObject);
     procedure changeState(position : TPosition; direction : Integer);
     procedure learn();
@@ -68,7 +74,7 @@ begin
       2: fCurrentState.Actions.Right := -100;
       3: fCurrentState.Actions.Left := -100;
     end;
-    Exit;
+    if isWall then Exit;
   end;
   fCurrentState.OnNode := False;
   fCurrentState := fStateList.getState(position);
@@ -76,7 +82,7 @@ begin
   fWay.Add(fCurrentState.Position);
   if fStateList.getState(position).Reward >= 100 then
   begin
-    fEnd := True;
+    fEndEpisode := True;
   end;
 
 end;
@@ -89,9 +95,11 @@ begin
   Self.fTimedLearning.OnTimer := loop;
   fStateList := TStateList.Create();
   fWay := TPositionList.Create();
+  fPreviousWay := TPositionList.Create();
   Self.createStateList(AOwner);
   Self.getControlElements(AOwner);
   Self.fixedState;
+  fEpisodes := 0;
 
 end;
 
@@ -249,7 +257,7 @@ begin
       if AOwner.Components[I].Name = 'sbLearn' then
       begin
         fLearn := TSpeedButton(AOwner.Components[I]);
-        fLearn.OnClick := startLearning;
+        fLearn.OnClick := onClickLearn;
       end;
       if AOwner.Components[I].Name = 'sbExecute' then
       begin
@@ -363,28 +371,22 @@ begin
   end;
 end;
 
-procedure TLearning.startLearning(Sender: TObject);
-begin
+procedure TLearning.startLearning();
+begin     
+  if ((fEpisodes > 0) and (fWay.Compare(fPreviousWay))) then
+  begin
+    Exit;
+  end;  
+  fPreviousWay.Clone(fWay);
   fWay.Clear;
   startPosition();
   fWay.Add(fCurrentState.Position);
   fStepByStep.Enabled := False;
   fLearn.Enabled := False;
   fExecute.Enabled := False;
-  Self.fEnd := False;
-  if fStepByStep.isChecked then
-  begin
-    fTimedLearning.Interval := Trunc(fSpeed.Value);
-    fTimedLearning.Enabled := True;
-  end else begin
-    while not fEnd do
-    begin
-      loop(nil);
-    end;
-    fStepByStep.Enabled := True;
-    fLearn.Enabled := True;
-    fExecute.Enabled := True;
-  end;
+  Self.fEndEpisode := False;
+  fTimedLearning.Interval := Trunc(fSpeed.Value);
+  fTimedLearning.Enabled := True;
 
 end;
 
@@ -425,7 +427,7 @@ begin
     reward := gamma * reward;
     if setReward(direction, reward) then
     begin
-      if reward > fCurrentState.Reward then
+      if ((reward > fCurrentState.Reward) and (fCurrentState.Reward <> -100)) then
       begin
         fCurrentState.Reward := reward;
       end;
@@ -438,7 +440,7 @@ var
   direction : Integer;
 
 begin
-  if fEnd then
+  if fEndEpisode then
   begin
     if fStepByStep.IsChecked then
     begin
@@ -447,12 +449,22 @@ begin
       fLearn.Enabled := True;
       fExecute.Enabled := True;
       learn();
+      inc(fEpisodes, 1);
+      startLearning();
       Exit;
     end;
   end;
 
   direction := generateDirection();
   changeState(getDirection(direction), direction);
+
+end;
+
+procedure TLearning.onClickLearn(Sender: TObject);
+begin
+  fEnd := False;
+  fPreviousWay.Clear;
+  startLearning();
 
 end;
 
