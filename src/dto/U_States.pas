@@ -8,7 +8,7 @@ uses
 
 type
   TState = class(TInterfacedObject)
-  private
+  strict private
     const
       cGamaColor : Integer = 255;
       
@@ -26,8 +26,16 @@ type
     procedure setOnNode(const Value: Boolean);
     procedure setReward(const Value: Single);
 
+  private
+    var
+      fRealTimeColor : Boolean;
+
+    procedure setColor();
+
   public
     constructor Create(aRectangle : TRectangle);
+
+    function getPosition() : TPosition;
 
     property Name : String read fName;
     property Rectangle : TRectangle read fRectangle;
@@ -39,10 +47,20 @@ type
   end;
 
   TStateList = class(TObjectList<TState>)
+  private
+    fRealTimeColor: Boolean;
+    procedure setRealTimeColor(const Value: Boolean);
+
   public
+    constructor Create(aRealTimeColor : Boolean);
+
     procedure Add(value : TRectangle); Overload;
+    procedure changeColor();
+
     function getState(name : String) : TState; Overload;
     function getState(position : TPosition) : TState; Overload;
+
+    property RealTimeColor : Boolean read fRealTimeColor write setRealTimeColor;
 
 
   end;
@@ -59,6 +77,7 @@ begin
   Self.fPosition := aRectangle.Position;
   Self.fReward := 0;
   Self.fOnNode := False;
+  Self.fRealTimeColor := False;
   Self.fActions := TActions.Create();
 end;
 
@@ -82,60 +101,108 @@ begin
 
 end;
 
+function TState.getPosition: TPosition;
+begin
+  Result := TPosition.Create(
+    TPointF.Create(
+      Self.fPosition.X,
+      Self.fPosition.Y
+    )
+  );
+
+end;
+
 function TState.getRewardColor(reward: Single): Integer;
 begin
-  reward := reward - 100;
-  reward := (cGamaColor * reward / 100) - cGamaColor;
-  Result := Trunc(reward);
+  reward := 100 - (reward * 1.2);
+  reward := cGamaColor - (cGamaColor * reward / 100);
+  Result := IfThen(reward >= 10, Trunc(reward), 10);
+
+end;
+
+procedure TState.setColor;
+begin
+  with fRectangle do
+  begin
+    with fRectangle do
+    begin
+      if fOnNode then
+      begin
+        Fill.Color := TAlphaColors.Red;
+      end else begin
+        if fReward < 0 then
+        begin
+          Fill.Color := TAlphaColors.Black;
+        end else if fReward >= 100 then
+        begin
+          Fill.Color := getColorRGB(0, 128, 0, cGamaColor);
+        end else if fReward = 0 then
+        begin
+          Fill.Color := TAlphaColors.Azure;
+      end else if ((fReward > 0) and (fReward < 100)) then
+      begin
+        Fill.Color := getColorRGB(0, 128, 0, getRewardColor(fReward));
+      end;
+      end;
+      UpdateEffects;
+    end;
+  end;
 
 end;
 
 procedure TState.setOnNode(const Value: Boolean);
 begin
   fOnNode := Value;
-  with fRectangle do
+  if fRealTimeColor then
   begin
-    if Value then
+    with fRectangle do
     begin
-      Fill.Color := TAlphaColors.Red;
-    end else begin
-      if fReward < 0 then
+      if Value then
       begin
-        Fill.Color := TAlphaColors.Black;
-      end else if fReward >= 100 then
+        Fill.Color := TAlphaColors.Red;
+      end else begin
+        if fReward < 0 then
+        begin
+          Fill.Color := TAlphaColors.Black;
+        end else if fReward >= 100 then
+        begin
+          Fill.Color := getColorRGB(0, 128, 0, cGamaColor);
+        end else if fReward = 0 then
+        begin
+          Fill.Color := TAlphaColors.Azure;
+      end else if ((fReward > 0) and (fReward < 100)) then
       begin
-        Fill.Color := getColorRGB(0, 128, 0, cGamaColor);
-      end else if fReward = 0 then
-      begin
-        Fill.Color := TAlphaColors.Azure;
-    end else if ((fReward > 0) and (fReward < 100)) then
-    begin
-      Fill.Color := getColorRGB(0, 128, 0, getRewardColor(fReward));
+        Fill.Color := getColorRGB(0, 128, 0, getRewardColor(fReward));
+      end;
+      end;
+      UpdateEffects;
     end;
-    end;
-    UpdateEffects;
   end;
+
 end;
 
 procedure TState.setReward(const Value: Single);
 begin
   fReward := Value;
-  with fRectangle do
+  if fRealTimeColor then
   begin
-    if Value < 0 then
+    with fRectangle do
     begin
-      Fill.Color := TAlphaColors.Black;
-    end else if Value >= 100 then
-    begin
-      Fill.Color := getColorRGB(0, 128, 0, cGamaColor);
-    end else if Value = 0 then
-    begin
-      Fill.Color := TAlphaColors.Azure;
-    end else if ((Value > 0) and (Value < 100)) then
-    begin
-      Fill.Color := getColorRGB(0, 128, 0, getRewardColor(Value));
+      if Value < 0 then
+      begin
+        Fill.Color := TAlphaColors.Black;
+      end else if Value >= 100 then
+      begin
+        Fill.Color := getColorRGB(0, 128, 0, cGamaColor);
+      end else if Value = 0 then
+      begin
+        Fill.Color := TAlphaColors.Azure;
+      end else if ((Value > 0) and (Value < 100)) then
+      begin
+        Fill.Color := getColorRGB(0, 128, 0, getRewardColor(Value));
+      end;
+      UpdateEffects;
     end;
-    UpdateEffects;
   end;
 end;
 
@@ -144,6 +211,7 @@ end;
 procedure TStateList.Add(value : TRectangle);
 begin
   inherited Add(TState.Create(value));
+  Self[Self.Count - 1].fRealTimeColor := Self.fRealTimeColor
 
 end;
 
@@ -164,6 +232,25 @@ begin
 
 end;
 
+procedure TStateList.changeColor;
+var
+  state: TState;
+
+begin
+  for state in Self do
+  begin
+    state.setColor();
+  end;
+
+end;
+
+constructor TStateList.Create(aRealTimeColor : Boolean);
+begin
+  inherited Create();
+  Self.fRealTimeColor := aRealTimeColor;
+
+end;
+
 function TStateList.getState(position: TPosition): TState;
 var
   state: TState;
@@ -181,6 +268,18 @@ begin
   end;
 
 
+end;
+
+procedure TStateList.setRealTimeColor(const Value: Boolean);
+var
+  state: TState;
+
+begin
+  fRealTimeColor := Value;
+  for state in Self do
+  begin
+    state.fRealTimeColor := value;
+  end;
 end;
 
 end.
