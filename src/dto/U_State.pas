@@ -4,14 +4,11 @@ interface
 
 uses
   FMX.Objects, FMX.Types, System.SysUtils, System.UITypes, System.Types, System.Math,
-  U_Actions;
+  U_Actions, U_Constants;
 
 type
   TState = class(TInterfacedObject)
   private
-    const
-      cGamaColor : Integer = 255;
-      
     var
       fName : String;
       fRectangle : TRectangle;
@@ -105,8 +102,8 @@ end;
 
 function TState.getRewardColor(reward: Single): Integer;
 begin
-  reward := 100 - (reward * 1.4);
-  reward := cGamaColor - (cGamaColor * reward / 100);
+  reward := Constants.FinalReward - (reward * Constants.GammaColorCorrection);
+  reward := Constants.GammaColor - (Constants.GammaColor * reward / 100);
   Result := IfThen(reward >= 10, Trunc(reward), 10);
 
 end;
@@ -146,10 +143,10 @@ begin
   Result := False;
   if not Self.isWall then
   begin
-    if (((Self.fActions.Up <> 1) or (Self.fActions.Up <= -100)) and
-        ((Self.fActions.Down <> 1) or (Self.fActions.Down <= -100)) and
-        ((Self.fActions.Right <> 1) or (Self.fActions.Right <= -100)) and
-        ((Self.fActions.Left <> 1) or (Self.fActions.Left <= -100))) then
+    if (((Self.fActions.Up > Constants.InitialReward) or (Self.fActions.Up <= Constants.Punishment)) and
+        ((Self.fActions.Down > Constants.InitialReward) or (Self.fActions.Down <= Constants.Punishment)) and
+        ((Self.fActions.Right > Constants.InitialReward) or (Self.fActions.Right <= Constants.Punishment)) and
+        ((Self.fActions.Left > Constants.InitialReward) or (Self.fActions.Left <= Constants.Punishment))) then
     begin
       Result := True;
     end;
@@ -162,10 +159,10 @@ begin
   Result := False;
   if not isWall then
   begin
-    if (((Self.fActions.Up > 1) or (Self.fActions.Up <= -100)) or
-        ((Self.fActions.Down > 1) or (Self.fActions.Down <= -100)) or
-        ((Self.fActions.Right > 1) or (Self.fActions.Right <= -100)) or
-        ((Self.fActions.Left > 1) or (Self.fActions.Left <= -100))) then
+    if (((Self.fActions.Up > Constants.InitialReward) or (Self.fActions.Up <= Constants.Punishment)) or
+        ((Self.fActions.Down > Constants.InitialReward) or (Self.fActions.Down <= Constants.Punishment)) or
+        ((Self.fActions.Right > Constants.InitialReward) or (Self.fActions.Right <= Constants.Punishment)) or
+        ((Self.fActions.Left > Constants.InitialReward) or (Self.fActions.Left <= Constants.Punishment))) then
     begin
       Result := True;
     end;
@@ -179,7 +176,7 @@ begin
   Self.fActions.Down := aReward;
   Self.fActions.Right := aReward;
   Self.fActions.Left := aReward;
-  if aReward = -100 then
+  if aReward = Constants.Punishment then
   begin
     isWall := True;
   end;
@@ -196,19 +193,21 @@ begin
       begin
         Fill.Color := TAlphaColors.Red;
       end else begin
-        if getReward < 0 then
+        if isWall then
         begin
           Fill.Color := TAlphaColors.Black;
-        end else if getReward >= 100 then
+        end else if getReward >= Constants.FinalReward then
         begin
-          Fill.Color := getColorRGB(0, 128, 0, cGamaColor);
-        end else if getReward = 1 then
+          Fill.Color := getColorRGB(0, 128, 0, Constants.GammaColor);
+        end else if getReward = Constants.InitialReward then
         begin
           Fill.Color := TAlphaColors.Azure;
-      end else if ((getReward > 1) and (getReward < 100)) then
-      begin
-        Fill.Color := getColorRGB(0, 128, 0, getRewardColor(getReward));
-      end;
+        end else if ((getReward > Constants.InitialReward) and (getReward < Constants.FinalReward)) then
+        begin
+          Fill.Color := getColorRGB(0, 128, 0, getRewardColor(getReward));
+        end else begin
+          Fill.Color := TAlphaColors.Azure;
+        end;
       end;
       UpdateEffects;
     end;
@@ -228,7 +227,7 @@ end;
 
 procedure TState.setReward(const aReward: Single; const aDirection: Integer);
 begin
-  if (not isWall and ((aReward > Self.getReward) or (aReward < 0) or ((Self.getReward = 1)))) then
+  if not isWall then
   begin
     case aDirection of
       0: Self.fActions.Up := aReward;

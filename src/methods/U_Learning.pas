@@ -4,15 +4,11 @@ interface
 
 uses
   System.Classes, FMX.Objects, FMX.Types, System.Types, FMX.StdCtrls, System.SysUtils,
-  U_State, U_StateList;
+  U_State, U_StateList, U_Constants;
 
 type
   TLearning = class(TInterfacedObject)
   private
-    const
-      gamma : Single = 0.7;
-      maxMovements : Integer = 26;
-
     var
       //Componentes de tela
       fStepByStep : TSwitch;
@@ -61,26 +57,26 @@ procedure TLearning.changeState(position : TPosition; direction : Integer);
 begin
   if fStateList.getState(position) = nil then
   begin
-    fCurrentState.setReward(-200, direction);
+    fCurrentState.setReward(Constants.Punishment, direction);
     Exit;
   end;
-  if fStateList.getState(position).getReward < 0 then
+  if fStateList.getState(position).getReward < Constants.InitialReward then
   begin
-    fCurrentState.setReward(-100, direction);
+    fCurrentState.setReward(Constants.Punishment, direction);
   end;
   fPreviousStatePosition.Free;
   fPreviousStatePosition := fCurrentState.getPosition;
   fCurrentState.OnNode := False;
   fCurrentState := fStateList.getState(position);
   fCurrentState.OnNode := True;
-  if fCurrentState.getReward > 1 then
+  if fCurrentState.getReward > Constants.InitialReward then
   begin
-    fStateList.getState(fPreviousStatePosition).setReward(gamma * fCurrentState.getReward, direction);
-  end else if fCurrentState.getReward = -100 then
+    fStateList.getState(fPreviousStatePosition).setReward(Constants.Gamma * fCurrentState.getReward, direction);
+  end else if fCurrentState.getReward = Constants.Punishment then
   begin
-    fStateList.getState(fPreviousStatePosition).setReward(-100, direction);
+    fStateList.getState(fPreviousStatePosition).setReward(Constants.Punishment, direction);
   end;
-  if fStateList.getState(position).getReward >= 100 then
+  if fStateList.getState(position).getReward >= Constants.FinalReward then
   begin
     fEndEpisode := True;
   end;
@@ -120,20 +116,20 @@ end;
 
 procedure TLearning.fixedState;
 begin
-  fStateList.getState('S32').setAllReward(100);
-  fStateList.getState('S07').setAllReward(-100);
-  fStateList.getState('S19').setAllReward(-100);
-  fStateList.getState('S34').setAllReward(-100);
-  fStateList.getState('S41').setAllReward(-100);
-  fStateList.getState('S45').setAllReward(-100);
-  fStateList.getState('S47').setAllReward(-100);
-  fStateList.getState('S51').setAllReward(-100);
-  fStateList.getState('S53').setAllReward(-100);
-  fStateList.getState('S54').setAllReward(-100);
-  fStateList.getState('S58').setAllReward(-100);
-  fStateList.getState('S68').setAllReward(-100);
-  fStateList.getState('S73').setAllReward(-100);
-  fStateList.getState('S80').setAllReward(-100);
+  fStateList.getState('S32').setAllReward(Constants.FinalReward);
+  fStateList.getState('S07').setAllReward(Constants.Punishment);
+  fStateList.getState('S19').setAllReward(Constants.Punishment);
+  fStateList.getState('S34').setAllReward(Constants.Punishment);
+  fStateList.getState('S41').setAllReward(Constants.Punishment);
+  fStateList.getState('S45').setAllReward(Constants.Punishment);
+  fStateList.getState('S47').setAllReward(Constants.Punishment);
+  fStateList.getState('S51').setAllReward(Constants.Punishment);
+  fStateList.getState('S53').setAllReward(Constants.Punishment);
+  fStateList.getState('S54').setAllReward(Constants.Punishment);
+  fStateList.getState('S58').setAllReward(Constants.Punishment);
+  fStateList.getState('S68').setAllReward(Constants.Punishment);
+  fStateList.getState('S73').setAllReward(Constants.Punishment);
+  fStateList.getState('S80').setAllReward(Constants.Punishment);
   fStateList.getState('S01').OnNode := True;
   fStateList.changeColor;
   fCurrentState := fStateList.getState('S01');
@@ -151,12 +147,11 @@ begin
   begin
     repeat
       case Random(100) of
-        0..69:
+        0..29:
         begin
           Result :=  Random(4);
         end else begin
           Result := fCurrentState.getRewardDirection;
-//          inc(fMovements, 1);
         end;
       end;
     until Result > -1;
@@ -282,11 +277,6 @@ var
   direction : Integer;
 
 begin
-  if fMovements > maxMovements  then
-  begin
-    fEndEpisode := True;
-  end;
-
   if fEndEpisode then
   begin
     if fStepByStep.IsChecked then
