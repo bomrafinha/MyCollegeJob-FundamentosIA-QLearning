@@ -27,10 +27,10 @@ implementation
 constructor TActions.Create;
 begin
   inherited Create();
-  Self.fUp := 0;
-  Self.fDown := 0;
-  Self.fLeft := 0;
-  Self.fRight := 0;
+  Self.fUp := 1;
+  Self.fDown := 1;
+  Self.fLeft := 1;
+  Self.fRight := 1;
 
 end;
 
