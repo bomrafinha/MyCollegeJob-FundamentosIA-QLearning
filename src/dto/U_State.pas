@@ -4,14 +4,16 @@ interface
 
 uses
   FMX.Objects, FMX.Types, System.SysUtils, System.UITypes, System.Types, System.Math,
-  U_Actions, U_Constants;
+  U_Actions, U_Constants, FMX.Grid;
 
 type
   TState = class(TInterfacedObject)
   private
     var
+      fId : Integer;
       fName : String;
       fRectangle : TRectangle;
+      fTableActions : TStringGrid;
       fPosition : TPosition;
       fOnNode : Boolean;
       fRealTimeColor : Boolean;
@@ -21,10 +23,12 @@ type
     function getColorRGB(R, G, B, A : Integer) : TAlphaColor;
     function getRewardColor(reward : Single) : Integer;
     function getName(value : String) : String;
+    function getId(value : String) : Integer;
     procedure setOnNode(const Value: Boolean);
+    procedure setTable();
 
   public
-    constructor Create(aRectangle : TRectangle);
+    constructor Create(aRectangle : TRectangle; aTableActions : TStringGrid);
 
     function getPosition() : TPosition;
     function getReward() : Single;
@@ -47,16 +51,20 @@ implementation
 
 { TState }
 
-constructor TState.Create(aRectangle: TRectangle);
+constructor TState.Create(aRectangle: TRectangle; aTableActions : TStringGrid);
 begin
   inherited Create();
+  Self.fId := getId(aRectangle.Name);
   Self.fName := getName(aRectangle.Name);
   Self.fRectangle := aRectangle;
+  Self.fTableActions := aTableActions;
   Self.fPosition := aRectangle.Position;
   Self.fOnNode := False;
   Self.fRealTimeColor := False;
   Self.fActions := TActions.Create();
-  isWall := False;
+  Self.isWall := False;
+  Self.fTableActions.Cells[0, fId] := Self.fName;
+  Self.setTable;
 
 end;
 
@@ -71,6 +79,12 @@ begin
   color.A := A;
 
   Result := TAlphaColor(color);
+
+end;
+
+function TState.getId(value: String): Integer;
+begin
+  Result := StringReplace(getName(value), 'S', '', [rfReplaceAll, rfIgnoreCase]).ToInteger() - 1;
 
 end;
 
@@ -180,6 +194,7 @@ begin
   begin
     isWall := True;
   end;
+  Self.setTable;
 
 end;
 
@@ -240,9 +255,19 @@ begin
       with fRectangle do
       begin
         Self.setColor;
+        Self.setTable;
       end;
     end;
   end;
+end;
+
+procedure TState.setTable;
+begin
+  Self.fTableActions.Cells[1, fId] := formatFloat('0.0###', fActions.Up);
+  Self.fTableActions.Cells[2, fId] := formatFloat('0.0###', fActions.Down);
+  Self.fTableActions.Cells[3, fId] := formatFloat('0.0###', fActions.Right);
+  Self.fTableActions.Cells[4, fId] := formatFloat('0.0###', fActions.Left);
+
 end;
 
 end.

@@ -4,17 +4,24 @@ interface
 
 uses
   System.Classes, FMX.Objects, FMX.Types, System.Types, FMX.StdCtrls, System.SysUtils,
-  U_State, U_StateList, U_Constants;
+  U_State, U_StateList, U_Constants, FMX.Grid;
 
 type
   TLearning = class(TInterfacedObject)
   private
     var
       //Componentes de tela
-      fStepByStep : TSwitch;
+      fStepByStep : TSwitch;  
+      fStartStop : TSwitch;
       fSpeed : TTrackBar;
-      fLearn : TSpeedButton;
-      fExecute : TSpeedButton;
+      fTableActions : TStringGrid;
+      fTextEpisodes : TText;
+      fTextMoves : TText;
+      fTextRandomMoves : TText;
+      fTextNonRandomMoves : TText;
+      fTextEnd : TText;
+      fRunning : Boolean;
+      fPause : Boolean;
 
       //Learn
       fTimedLearning : TTimer;
@@ -22,24 +29,30 @@ type
       fCurrentState : TState;
       fPreviousStatePosition : TPosition;
       fEpisodes : Integer;
-      fMovements : Integer;
+      fTotalRandom : Integer;
+      fGrandTotal : Integer;
+      fUndefinedAction : Integer;
       fEndEpisode : boolean;
       fEnd : boolean;
 
     //Initialization
-    procedure createStateList(AOwner : TComponent);
     procedure getControlElements(AOwner : TComponent);
+    procedure createStateList(AOwner : TComponent);
     procedure fixedState();
 
     //Visuals
     procedure startPosition();
-    procedure increaseSpeed(Sender : TObject);
+    procedure increaseSpeed(Sender : TObject); 
+    procedure onSwitchLearn(Sender : TObject);
 
     //Learn
     procedure onClickLearn(Sender : TObject);
     procedure startLearning();
     procedure onTimer(Sender : TObject);
     procedure changeState(position : TPosition; direction : Integer);
+    procedure incTotalRandom();
+    procedure incGrandTotal();
+    procedure incEpisode();
 
     function generateDirection() : Integer;
     function getDirection(value : Integer) : TPosition;
@@ -89,11 +102,11 @@ begin
   Self.fTimedLearning := TTimer.Create(nil);
   Self.fTimedLearning.Enabled := False;
   Self.fTimedLearning.OnTimer := onTimer;
+  Self.fRunning := False;
+  Self.getControlElements(AOwner);
   fStateList := TStateList.Create(True);
   Self.createStateList(AOwner);
-  Self.getControlElements(AOwner);
   Self.fixedState;
-  fEpisodes := 0;
   Randomize();
 
 end;
@@ -107,7 +120,10 @@ begin
   begin
     if AOwner.Components[I] is TRectangle then
     begin
-      fStateList.Add(TRectangle(AOwner.Components[I]));
+      if AOwner.Components[I].Name <> 'rInformations' then
+      begin
+        fStateList.Add(TRectangle(AOwner.Components[I]), fTableActions);
+      end;
     end;
 
   end;
@@ -137,6 +153,9 @@ begin
 end;
 
 function TLearning.generateDirection: Integer;
+var
+  hasRandom : Boolean;
+  
 begin
   if fCurrentState.hasFullRewards then
   begin
@@ -145,18 +164,23 @@ begin
   end;
   if fCurrentState.hasReward then
   begin
+    inc(fUndefinedAction, 1);
+    hasRandom := False;
     repeat
       case Random(100) of
         0..29:
         begin
-          Result :=  Random(4);
+          Result :=  Random(4); 
+          hasRandom := True;
         end else begin
           Result := fCurrentState.getRewardDirection;
         end;
       end;
-    until Result > -1;
+    until Result > -1; 
+    if ((not fEnd) and (hasRandom)) then incTotalRandom();
   end else begin
     Result :=  Random(4);
+    if not fEnd then incTotalRandom();
   end;
 
 end;
@@ -173,19 +197,12 @@ begin
       if AOwner.Components[I].Name = 'sStepByStep' then
       begin
         fStepByStep := TSwitch(AOwner.Components[I]);
-      end;
-    end;
-    if AOwner.Components[I] is TSpeedButton then
-    begin
-      if AOwner.Components[I].Name = 'sbLearn' then
+      end; 
+      if AOwner.Components[I].Name = 'sStartStop' then
       begin
-        fLearn := TSpeedButton(AOwner.Components[I]);
-        fLearn.OnClick := onClickLearn;
-      end;
-      if AOwner.Components[I].Name = 'sbExecute' then
-      begin
-        fExecute := TSpeedButton(AOwner.Components[I]);
-//        fExecute.OnClick := startLearning;
+        fStartStop := TSwitch(AOwner.Components[I]);
+        fStartStop.OnClick := onClickLearn;
+        fStartStop.OnSwitch := onSwitchLearn;
       end;
     end;
     if AOwner.Components[I] is TTrackBar then
@@ -196,14 +213,71 @@ begin
         fSpeed.OnChange := increaseSpeed;
       end;
     end;
+    if AOwner.Components[I] is TStringGrid then
+    begin
+      if AOwner.Components[I].Name = 'sgTableActions' then
+      begin
+        fTableActions := TStringGrid(AOwner.Components[I]);
+      end;
+    end;       
+    if AOwner.Components[I] is TText then
+    begin
+      if AOwner.Components[I].Name = 'tEpisodes' then
+      begin
+        fTextEpisodes := TText(AOwner.Components[I]);
+      end;
+      if AOwner.Components[I].Name = 'tMoves' then
+      begin
+        fTextMoves := TText(AOwner.Components[I]);
+      end;
+      if AOwner.Components[I].Name = 'tRandomMoves' then
+      begin
+        fTextRandomMoves := TText(AOwner.Components[I]);
+      end;
+      if AOwner.Components[I].Name = 'tNonRandomMoves' then
+      begin
+        fTextNonRandomMoves := TText(AOwner.Components[I]);
+      end;
+      if AOwner.Components[I].Name = 'tEnd' then
+      begin
+        fTextEnd := TText(AOwner.Components[I]);
+      end;
+    end;
 
   end;
 
 end;
 
+procedure TLearning.incEpisode;
+begin
+  inc(fEpisodes, 1);
+  fTextEpisodes.Text := 'Episódios: ' + fEpisodes.ToString;
+end;
+
+procedure TLearning.incGrandTotal;
+begin  
+  inc(fGrandTotal, 1);
+  fTextMoves.Text := 'Movimentos: ' + fGrandTotal.ToString;
+
+end;
+
 procedure TLearning.increaseSpeed(Sender: TObject);
 begin
-  fTimedLearning.Interval := Trunc(fSpeed.Value);
+  fTimedLearning.Interval := Trunc(1001 - fSpeed.Value);
+
+end;
+
+procedure TLearning.incTotalRandom;
+var
+  perRandom : Single;
+  perNonRandom : Single;
+  
+begin   
+  inc(fTotalRandom, 1);  
+  perRandom := (fTotalRandom * 100) / fGrandTotal;
+  perNonRandom := 100 - perRandom; 
+  fTextRandomMoves.Text := 'Aleatórios: ' + fTotalRandom.ToString + '  ( ' + FormatFloat('#0.00', perRandom) + '% )';
+  fTextNonRandomMoves.Text := 'Não Aleatórios: ' + (fGrandTotal - fTotalRandom).ToString + '  ( ' + FormatFloat('#0.00', perNonRandom) + '% )';
 
 end;
 
@@ -258,8 +332,8 @@ end;
 procedure TLearning.startLearning();
 begin
   startPosition();
+  fUndefinedAction := 0;
   Self.fEndEpisode := False;
-  Self.fMovements := 0;
   fTimedLearning.Enabled := True;
 
 end;
@@ -277,32 +351,50 @@ var
   direction : Integer;
 
 begin
-  if fEndEpisode then
+  if not fPause then
   begin
-    if fStepByStep.IsChecked then
+    if fEndEpisode then
     begin
-      TTimer(Sender).Enabled := False;
-      inc(fEpisodes, 1);
-//      fStateList.changeColor;
-      startLearning();
-      Exit;
+      if fUndefinedAction <= 0 then
+      begin
+        fEnd := true;
+        fTextEnd.Visible := fEnd;
+      end;
+      if fStepByStep.IsChecked then
+      begin
+        TTimer(Sender).Enabled := False;
+        if not fEnd then incEpisode;
+        startLearning();
+        Exit;
+      end;
     end;
+  
+    if not fEnd then incGrandTotal();
+    direction := generateDirection();
+    changeState(getDirection(direction), direction);
   end;
-
-  direction := generateDirection();
-  changeState(getDirection(direction), direction);
 
 end;
 
 procedure TLearning.onClickLearn(Sender: TObject);
 begin
-  fEnd := False;
-  fStepByStep.Enabled := False;
-  fLearn.Enabled := False;
-  fExecute.Enabled := False;
-  fTimedLearning.Interval := Trunc(fSpeed.Value);
-  startLearning();
+  if not Self.fRunning then
+  begin
+    fRunning := True;
+    fPause := False;
+    fTimedLearning.Interval := Trunc(1001 - fSpeed.Value);
+    fEpisodes := 0;
+    fTotalRandom := 0;
+    fGrandTotal := 0;
+    fEnd := False;
+    startLearning();
+  end;
 
+end;
+
+procedure TLearning.onSwitchLearn(Sender: TObject);
+begin
+  fPause := not TSwitch(Sender).IsChecked;
 end;
 
 end.

@@ -5,7 +5,9 @@ interface
 uses
   System.SysUtils, System.Types, System.UITypes, System.Classes, System.Variants,
   FMX.Types, FMX.Controls, FMX.Forms, FMX.Graphics, FMX.Dialogs, FMX.Objects,
-  FMX.Layouts, FMX.Effects, U_Learning, FMX.Controls.Presentation, FMX.StdCtrls;
+  FMX.Layouts, FMX.Effects, U_Learning, FMX.Controls.Presentation, FMX.StdCtrls,
+  System.Rtti, FMX.Grid.Style, FMX.Grid, FMX.ScrollBox, System.ImageList,
+  FMX.ImgList;
 
 type
   TMainView = class(TForm)
@@ -93,11 +95,29 @@ type
     R04: TRectangle;
     ShadowEffect1: TShadowEffect;
     sStepByStep: TSwitch;
-    sbLearn: TSpeedButton;
-    ShadowEffect2: TShadowEffect;
-    sbExecute: TSpeedButton;
-    ShadowEffect3: TShadowEffect;
     tbSpeed: TTrackBar;
+    lTableActions: TLayout;
+    sgTableActions: TStringGrid;
+    scColumnState: TStringColumn;
+    scColumnLeft: TStringColumn;
+    scColumnRigth: TStringColumn;
+    scColumnDown: TStringColumn;
+    scColumnUp: TStringColumn;
+    ShadowEffect4: TShadowEffect;
+    lInformations: TLayout;
+    rInformations: TRectangle;
+    ShadowEffect5: TShadowEffect;
+    tEpisodes: TText;
+    tRandomMoves: TText;
+    tNonRandomMoves: TText;
+    tMoves: TText;
+    sStartStop: TSwitch;
+    Text1: TText;
+    Text2: TText;
+    Text3: TText;
+    ShadowEffect2: TShadowEffect;
+    tEnd: TText;
+    ShadowEffect3: TShadowEffect;
     procedure FormShow(Sender: TObject);
   private
     var

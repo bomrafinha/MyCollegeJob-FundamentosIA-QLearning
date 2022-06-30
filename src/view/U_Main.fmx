@@ -5,8 +5,9 @@ object MainView: TMainView
   BorderStyle = Single
   Caption = 'Q Learning'
   ClientHeight = 613
-  ClientWidth = 790
+  ClientWidth = 1057
   Fill.Kind = Solid
+  Position = ScreenCenter
   FormFactor.Width = 320
   FormFactor.Height = 480
   FormFactor.Devices = [Desktop]
@@ -14,56 +15,101 @@ object MainView: TMainView
   DesignerMasterStyle = 0
   object lHearder: TLayout
     Align = Top
-    Size.Width = 790.000000000000000000
+    Size.Width = 782.000000000000000000
     Size.Height = 100.000000000000000000
     Size.PlatformDefault = False
     TabOrder = 0
     object sStepByStep: TSwitch
-      IsChecked = True
-      Position.X = 640.000000000000000000
-      Position.Y = 40.000000000000000000
-      TabOrder = 0
-    end
-    object sbLearn: TSpeedButton
-      Position.X = 592.000000000000000000
-      Position.Y = 8.000000000000000000
-      Text = 'Aprender'
-      object ShadowEffect2: TShadowEffect
-        Distance = 1.000000000000000000
-        Direction = 45.000000000000000000
-        Softness = 0.100000001490116100
-        Opacity = 0.400000005960464500
-        ShadowColor = claBlack
-      end
-    end
-    object sbExecute: TSpeedButton
       Enabled = False
-      Position.X = 688.000000000000000000
-      Position.Y = 9.000000000000000000
-      Text = 'Executar'
-      object ShadowEffect3: TShadowEffect
-        Distance = 1.000000000000000000
-        Direction = 45.000000000000000000
-        Softness = 0.100000001490116100
-        Opacity = 0.400000005960464500
-        ShadowColor = claBlack
-      end
+      IsChecked = True
+      Position.X = 128.000000000000000000
+      Position.Y = 48.000000000000000000
+      TabOrder = 1
     end
     object tbSpeed: TTrackBar
       CanParentFocus = True
-      Max = 150.000000000000000000
+      Max = 1000.000000000000000000
       Min = 1.000000000000000000
       Orientation = Horizontal
-      Position.X = 632.000000000000000000
-      Position.Y = 72.000000000000000000
-      TabOrder = 3
-      Value = 1.000000000000000000
+      Position.X = 256.000000000000000000
+      Position.Y = 56.000000000000000000
+      Size.Width = 161.000000000000000000
+      Size.Height = 19.000000000000000000
+      Size.PlatformDefault = False
+      TabOrder = 4
+      Value = 1000.000000000000000000
+    end
+    object sStartStop: TSwitch
+      IsChecked = False
+      Position.X = 128.000000000000000000
+      Position.Y = 13.000000000000000000
+      TabOrder = 0
+    end
+    object Text1: TText
+      Position.X = 10.000000000000000000
+      Position.Y = 10.000000000000000000
+      Size.Width = 103.000000000000000000
+      Size.Height = 33.000000000000000000
+      Size.PlatformDefault = False
+      Text = 'Executar'
+      TextSettings.Font.Size = 14.000000000000000000
+      TextSettings.Font.StyleExt = {00070000000000000004000000}
+      TextSettings.HorzAlign = Leading
+    end
+    object Text2: TText
+      Position.X = 10.000000000000000000
+      Position.Y = 50.000000000000000000
+      Size.Width = 103.000000000000000000
+      Size.Height = 33.000000000000000000
+      Size.PlatformDefault = False
+      Text = 'Passo '#224' passo'
+      TextSettings.Font.Size = 14.000000000000000000
+      TextSettings.Font.StyleExt = {00070000000000000004000000}
+      TextSettings.HorzAlign = Leading
+    end
+    object Text3: TText
+      Position.X = 282.000000000000000000
+      Position.Y = 10.000000000000000000
+      Size.Width = 103.000000000000000000
+      Size.Height = 33.000000000000000000
+      Size.PlatformDefault = False
+      Text = 'Velocidade'
+      TextSettings.Font.Size = 14.000000000000000000
+      TextSettings.Font.StyleExt = {00070000000000000004000000}
+    end
+    object ShadowEffect2: TShadowEffect
+      Distance = 3.000000000000000000
+      Direction = 45.000000000000000000
+      Softness = 0.100000001490116100
+      Opacity = 0.600000023841857900
+      ShadowColor = claDarkgray
+    end
+    object tEnd: TText
+      Position.X = 464.000000000000000000
+      Position.Y = 24.000000000000000000
+      Size.Width = 281.000000000000000000
+      Size.Height = 50.000000000000000000
+      Size.PlatformDefault = False
+      Text = 'Aprendi!!!    ;-)'
+      TextSettings.Font.Size = 36.000000000000000000
+      TextSettings.Font.StyleExt = {00090000000100000004000000}
+      TextSettings.FontColor = claDarkgreen
+      Visible = False
+      object ShadowEffect3: TShadowEffect
+        Distance = 3.000000000000000000
+        Direction = 45.000000000000000000
+        Softness = 0.100000001490116100
+        Opacity = 0.600000023841857900
+        ShadowColor = claOlive
+      end
     end
   end
   object flBoard: TFlowLayout
-    Align = Client
+    Align = Left
     Margins.Left = 11.000000000000000000
     Margins.Right = 11.000000000000000000
+    Position.X = 11.000000000000000000
+    Position.Y = 100.000000000000000000
     Size.Width = 768.000000000000000000
     Size.Height = 513.000000000000000000
     Size.PlatformDefault = False
@@ -940,6 +986,149 @@ object MainView: TMainView
       YRadius = 5.000000000000000000
     end
     object ShadowEffect1: TShadowEffect
+      Distance = 3.000000000000000000
+      Direction = 45.000000000000000000
+      Softness = 0.100000001490116100
+      Opacity = 0.600000023841857900
+      ShadowColor = claBlack
+    end
+  end
+  object lTableActions: TLayout
+    Align = MostRight
+    Position.X = 782.000000000000000000
+    Size.Width = 275.000000000000000000
+    Size.Height = 613.000000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 2
+    object sgTableActions: TStringGrid
+      Align = Contents
+      CanFocus = True
+      ClipChildren = True
+      Margins.Left = 5.000000000000000000
+      Margins.Top = 5.000000000000000000
+      Margins.Right = 5.000000000000000000
+      Margins.Bottom = 5.000000000000000000
+      Size.Width = 265.000000000000000000
+      Size.Height = 603.000000000000000000
+      Size.PlatformDefault = False
+      TextSettings.Font.Size = 10.000000000000000000
+      TextSettings.HorzAlign = Center
+      StyledSettings = [Family, FontColor]
+      TabOrder = 0
+      RowHeight = 15.000000000000000000
+      RowCount = 80
+      Options = [AlternatingRowBackground, Header, AutoDisplacement]
+      Viewport.Width = 245.000000000000000000
+      Viewport.Height = 578.000000000000000000
+      object scColumnState: TStringColumn
+        HorzAlign = Center
+        Header = 'State'
+        Size.Width = 40.000000000000000000
+      end
+      object scColumnUp: TStringColumn
+        HorzAlign = Center
+        Header = 'Up'
+        Size.Width = 50.000000000000000000
+      end
+      object scColumnDown: TStringColumn
+        HorzAlign = Center
+        Header = 'Down'
+        Size.Width = 50.000000000000000000
+      end
+      object scColumnRigth: TStringColumn
+        HorzAlign = Center
+        Header = 'Right'
+        Size.Width = 50.000000000000000000
+      end
+      object scColumnLeft: TStringColumn
+        HorzAlign = Center
+        Header = 'Left'
+        Size.Width = 50.000000000000000000
+      end
+      object ShadowEffect4: TShadowEffect
+        Distance = 3.000000000000000000
+        Direction = 45.000000000000000000
+        Softness = 0.100000001490116100
+        Opacity = 0.600000023841857900
+        ShadowColor = claBlack
+      end
+    end
+  end
+  object lInformations: TLayout
+    Position.X = 10.000000000000000000
+    Position.Y = 330.000000000000000000
+    Size.Width = 247.000000000000000000
+    Size.Height = 239.000000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 3
+    object rInformations: TRectangle
+      Align = Client
+      Fill.Color = claBisque
+      Size.Width = 247.000000000000000000
+      Size.Height = 239.000000000000000000
+      Size.PlatformDefault = False
+      Stroke.Kind = None
+      XRadius = 25.000000000000000000
+      YRadius = 25.000000000000000000
+      object tEpisodes: TText
+        Align = Top
+        Margins.Left = 15.000000000000000000
+        Margins.Top = 25.000000000000000000
+        Margins.Right = 5.000000000000000000
+        Position.X = 15.000000000000000000
+        Position.Y = 25.000000000000000000
+        Size.Width = 227.000000000000000000
+        Size.Height = 33.000000000000000000
+        Size.PlatformDefault = False
+        Text = 'Epis'#243'dios: 0'
+        TextSettings.Font.Size = 20.000000000000000000
+        TextSettings.Font.StyleExt = {00070000000000000004000000}
+        TextSettings.HorzAlign = Leading
+      end
+      object tRandomMoves: TText
+        Align = Top
+        Margins.Left = 15.000000000000000000
+        Margins.Top = 5.000000000000000000
+        Margins.Right = 5.000000000000000000
+        Position.X = 15.000000000000000000
+        Position.Y = 101.000000000000000000
+        Size.Width = 227.000000000000000000
+        Size.Height = 33.000000000000000000
+        Size.PlatformDefault = False
+        Text = 'Aleat'#243'rios: 0'
+        TextSettings.Font.Size = 14.000000000000000000
+        TextSettings.HorzAlign = Leading
+      end
+      object tNonRandomMoves: TText
+        Align = Top
+        Margins.Left = 15.000000000000000000
+        Margins.Top = 5.000000000000000000
+        Margins.Right = 5.000000000000000000
+        Position.X = 15.000000000000000000
+        Position.Y = 139.000000000000000000
+        Size.Width = 227.000000000000000000
+        Size.Height = 33.000000000000000000
+        Size.PlatformDefault = False
+        Text = 'N'#227'o Aleat'#243'rios: 0'
+        TextSettings.Font.Size = 14.000000000000000000
+        TextSettings.HorzAlign = Leading
+      end
+      object tMoves: TText
+        Align = Top
+        Margins.Left = 15.000000000000000000
+        Margins.Top = 5.000000000000000000
+        Margins.Right = 5.000000000000000000
+        Position.X = 15.000000000000000000
+        Position.Y = 63.000000000000000000
+        Size.Width = 227.000000000000000000
+        Size.Height = 33.000000000000000000
+        Size.PlatformDefault = False
+        Text = 'Movimentos: 0'
+        TextSettings.Font.Size = 14.000000000000000000
+        TextSettings.HorzAlign = Leading
+      end
+    end
+    object ShadowEffect5: TShadowEffect
       Distance = 3.000000000000000000
       Direction = 45.000000000000000000
       Softness = 0.100000001490116100

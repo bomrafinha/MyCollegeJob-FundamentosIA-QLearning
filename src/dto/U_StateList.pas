@@ -4,7 +4,7 @@ interface
 
 uses
   System.Generics.Collections, FMX.Objects, FMX.Types, System.SysUtils,
-  U_State;
+  U_State, FMX.Grid;
 
 type
   TStateList = class(TObjectList<TState>)
@@ -15,7 +15,7 @@ type
   public
     constructor Create(aRealTimeColor : Boolean);
 
-    procedure Add(value : TRectangle); Overload;
+    procedure Add(aRectangle: TRectangle; aTableActions : TStringGrid); Overload;
     procedure changeColor();
 
     function getState(name : String) : TState; Overload;
@@ -30,9 +30,9 @@ implementation
 
 { TStateList }
 
-procedure TStateList.Add(value : TRectangle);
+procedure TStateList.Add(aRectangle: TRectangle; aTableActions : TStringGrid);
 begin
-  inherited Add(TState.Create(value));
+  inherited Add(TState.Create(aRectangle, aTableActions));
   Self[Self.Count - 1].RealTimeColor := Self.fRealTimeColor
 
 end;
