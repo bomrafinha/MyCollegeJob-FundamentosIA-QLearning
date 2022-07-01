@@ -127,27 +127,22 @@ var
   reward : Single;
 
 begin
-  if Self.getReward = 1 then
+  reward := Self.fActions.Right;
+  Result := 2;
+  if Self.fActions.Up > reward then
   begin
-    Result := -1;
-    Exit;
-  end;
-  reward := Self.fActions.Left;
-  Result := 3;
-  if Self.fActions.Right > reward then
-  begin
-    reward := Self.fActions.Right;
-    Result := 2;
+    reward := Self.fActions.Up;
+    Result := 0;
   end;
   if Self.fActions.Down > reward then
   begin
     reward := Self.fActions.Down;
     Result := 1;
   end;
-  if Self.fActions.Up > reward then
+  if Self.fActions.Left > reward then
   begin
-    reward := Self.fActions.Up;
-    Result := 0;
+    reward := Self.fActions.Left;
+    Result := 3;
   end;
 
 end;
@@ -173,10 +168,10 @@ begin
   Result := False;
   if not isWall then
   begin
-    if (((Self.fActions.Up > Constants.InitialReward) or (Self.fActions.Up <= Constants.Punishment)) or
-        ((Self.fActions.Down > Constants.InitialReward) or (Self.fActions.Down <= Constants.Punishment)) or
-        ((Self.fActions.Right > Constants.InitialReward) or (Self.fActions.Right <= Constants.Punishment)) or
-        ((Self.fActions.Left > Constants.InitialReward) or (Self.fActions.Left <= Constants.Punishment))) then
+    if ((Self.fActions.Up > Constants.InitialReward) or
+        (Self.fActions.Down > Constants.InitialReward) or
+        (Self.fActions.Right > Constants.InitialReward) or
+        (Self.fActions.Left > Constants.InitialReward)) then
     begin
       Result := True;
     end;

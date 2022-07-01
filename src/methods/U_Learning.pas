@@ -10,8 +10,8 @@ type
   TLearning = class(TInterfacedObject)
   private
     var
-      //Componentes de tela
-      fStepByStep : TSwitch;  
+      //View Components
+      fStepByStep : TSwitch;
       fStartStop : TSwitch;
       fSpeed : TTrackBar;
       fTableActions : TStringGrid;
@@ -31,7 +31,6 @@ type
       fEpisodes : Integer;
       fTotalRandom : Integer;
       fGrandTotal : Integer;
-      fUndefinedAction : Integer;
       fEndEpisode : boolean;
       fEnd : boolean;
 
@@ -42,13 +41,15 @@ type
 
     //Visuals
     procedure startPosition();
-    procedure increaseSpeed(Sender : TObject); 
+    procedure increaseSpeed(Sender : TObject);
     procedure onSwitchLearn(Sender : TObject);
+    procedure onSwitchStep(Sender : TObject);
+    procedure onTimer(Sender : TObject);
 
     //Learn
     procedure onClickLearn(Sender : TObject);
     procedure startLearning();
-    procedure onTimer(Sender : TObject);
+    procedure actionExecute();
     procedure changeState(position : TPosition; direction : Integer);
     procedure incTotalRandom();
     procedure incGrandTotal();
@@ -65,6 +66,40 @@ type
 implementation
 
 { TLearning }
+
+procedure TLearning.actionExecute;
+var
+  direction : Integer;
+
+begin
+  if not fPause then
+  begin
+    if not fEnd then
+    begin
+      if not fEnd then incGrandTotal();
+      direction := generateDirection();
+      changeState(getDirection(direction), direction);
+    end else begin
+      changeState(getDirection(fCurrentState.getRewardDirection), direction);
+    end;
+    if fEndEpisode then
+    begin
+      if fStateList.allStatesHasFullActions then
+      begin
+        fEnd := true;
+        fTextEnd.Visible := fEnd;
+      end;
+      if fStepByStep.IsChecked then
+      begin
+        fTimedLearning.Enabled := False;
+      end;
+      if not fEnd then incEpisode;
+      startLearning();
+      Exit;
+    end;
+  end;
+
+end;
 
 procedure TLearning.changeState(position : TPosition; direction : Integer);
 begin
@@ -157,16 +192,9 @@ var
   hasRandom : Boolean;
   
 begin
-  if fCurrentState.hasFullRewards then
-  begin
-    Result := fCurrentState.getRewardDirection;
-    Exit;
-  end;
   if fCurrentState.hasReward then
   begin
-    inc(fUndefinedAction, 1);
     hasRandom := False;
-    repeat
       case Random(100) of
         0..29:
         begin
@@ -176,7 +204,6 @@ begin
           Result := fCurrentState.getRewardDirection;
         end;
       end;
-    until Result > -1; 
     if ((not fEnd) and (hasRandom)) then incTotalRandom();
   end else begin
     Result :=  Random(4);
@@ -197,6 +224,7 @@ begin
       if AOwner.Components[I].Name = 'sStepByStep' then
       begin
         fStepByStep := TSwitch(AOwner.Components[I]);
+        fStepByStep.OnSwitch := onSwitchStep;
       end; 
       if AOwner.Components[I].Name = 'sStartStop' then
       begin
@@ -331,10 +359,16 @@ end;
 
 procedure TLearning.startLearning();
 begin
-  startPosition();
-  fUndefinedAction := 0;
+  Self.startPosition();
   Self.fEndEpisode := False;
-  fTimedLearning.Enabled := True;
+  if Self.fStepByStep.IsChecked then
+  begin
+    Self.fTimedLearning.Enabled := True;
+  end else begin
+    repeat
+      Self.actionExecute();
+    until Self.fEndEpisode;
+  end;
 
 end;
 
@@ -347,32 +381,8 @@ begin
 end;
 
 procedure TLearning.onTimer(Sender: TObject);
-var
-  direction : Integer;
-
 begin
-  if not fPause then
-  begin
-    if fEndEpisode then
-    begin
-      if fUndefinedAction <= 0 then
-      begin
-        fEnd := true;
-        fTextEnd.Visible := fEnd;
-      end;
-      if fStepByStep.IsChecked then
-      begin
-        TTimer(Sender).Enabled := False;
-        if not fEnd then incEpisode;
-        startLearning();
-        Exit;
-      end;
-    end;
-  
-    if not fEnd then incGrandTotal();
-    direction := generateDirection();
-    changeState(getDirection(direction), direction);
-  end;
+  Self.actionExecute;
 
 end;
 
@@ -395,6 +405,15 @@ end;
 procedure TLearning.onSwitchLearn(Sender: TObject);
 begin
   fPause := not TSwitch(Sender).IsChecked;
+  if not fPause then
+  begin
+    fStateList.changeColor;
+  end;
+end;
+
+procedure TLearning.onSwitchStep(Sender: TObject);
+begin
+  fStateList.RealTimeColor := fStepByStep.IsChecked;
 end;
 
 end.

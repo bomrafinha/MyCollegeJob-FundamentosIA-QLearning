@@ -20,6 +20,7 @@ type
 
     function getState(name : String) : TState; Overload;
     function getState(position : TPosition) : TState; Overload;
+    function allStatesHasFullActions : boolean;
 
     property RealTimeColor : Boolean read fRealTimeColor write setRealTimeColor;
 
@@ -48,6 +49,23 @@ begin
     if state.Name.Equals(name) then
     begin
       Result := state;
+      Exit;
+    end;
+  end;
+
+end;
+
+function TStateList.allStatesHasFullActions: boolean;
+var
+  state: TState;
+
+begin
+  Result := True;
+  for state in Self do
+  begin
+    if not state.hasFullRewards then
+    begin
+      Result := False;
       Exit;
     end;
   end;
