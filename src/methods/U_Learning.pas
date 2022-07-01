@@ -74,14 +74,6 @@ var
 begin
   if not fPause then
   begin
-    if not fEnd then
-    begin
-      if not fEnd then incGrandTotal();
-      direction := generateDirection();
-      changeState(getDirection(direction), direction);
-    end else begin
-      changeState(getDirection(fCurrentState.getRewardDirection), direction);
-    end;
     if fEndEpisode then
     begin
       if fStateList.allStatesHasFullActions then
@@ -97,6 +89,14 @@ begin
       startLearning();
       Exit;
     end;
+    if not fEnd then
+    begin
+      if not fEnd then incGrandTotal();
+      direction := generateDirection();
+      changeState(getDirection(direction), direction);
+    end else begin
+      changeState(getDirection(fCurrentState.getRewardDirection), direction);
+    end;
   end;
 
 end;
@@ -105,7 +105,7 @@ procedure TLearning.changeState(position : TPosition; direction : Integer);
 begin
   if fStateList.getState(position) = nil then
   begin
-    fCurrentState.setReward(Constants.Punishment, direction);
+    fCurrentState.setReward(-200, direction);
     Exit;
   end;
   if fStateList.getState(position).getReward < Constants.InitialReward then
@@ -196,7 +196,7 @@ begin
   begin
     hasRandom := False;
       case Random(100) of
-        0..29:
+        0..69:
         begin
           Result :=  Random(4); 
           hasRandom := True;

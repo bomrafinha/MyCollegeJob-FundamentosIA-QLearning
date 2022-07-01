@@ -18,7 +18,7 @@ type
       fOnNode : Boolean;
       fRealTimeColor : Boolean;
       fActions : TActions;
-      isWall : Boolean;
+      fIsWall : Boolean;
 
     function getColorRGB(R, G, B, A : Integer) : TAlphaColor;
     function getRewardColor(reward : Single) : Integer;
@@ -44,6 +44,7 @@ type
     property Position : TPosition read fPosition;
     property OnNode : Boolean read fOnNode write setOnNode;
     property RealTimeColor : Boolean read fRealTimeColor write fRealTimeColor;
+    property IsWall : Boolean read fIsWall write fIsWall;
 
   end;
 
@@ -62,7 +63,7 @@ begin
   Self.fOnNode := False;
   Self.fRealTimeColor := False;
   Self.fActions := TActions.Create();
-  Self.isWall := False;
+  Self.fIsWall := False;
   Self.fTableActions.Cells[0, fId] := Self.fName;
   Self.setTable;
 
@@ -150,7 +151,7 @@ end;
 function TState.hasFullRewards: Boolean;
 begin
   Result := False;
-  if not Self.isWall then
+  if not Self.fIsWall then
   begin
     if (((Self.fActions.Up > Constants.InitialReward) or (Self.fActions.Up <= Constants.Punishment)) and
         ((Self.fActions.Down > Constants.InitialReward) or (Self.fActions.Down <= Constants.Punishment)) and
@@ -166,12 +167,12 @@ end;
 function TState.hasReward: Boolean;
 begin
   Result := False;
-  if not isWall then
+  if not fIsWall then
   begin
-    if ((Self.fActions.Up > Constants.InitialReward) or
-        (Self.fActions.Down > Constants.InitialReward) or
-        (Self.fActions.Right > Constants.InitialReward) or
-        (Self.fActions.Left > Constants.InitialReward)) then
+    if (((Self.fActions.Up > Constants.InitialReward) or (Self.fActions.Up = Constants.Punishment)) or
+        ((Self.fActions.Down > Constants.InitialReward) or (Self.fActions.Down = Constants.Punishment)) or
+        ((Self.fActions.Right > Constants.InitialReward) or (Self.fActions.Right = Constants.Punishment)) or
+        ((Self.fActions.Left > Constants.InitialReward) or (Self.fActions.Left = Constants.Punishment))) then
     begin
       Result := True;
     end;
@@ -187,7 +188,7 @@ begin
   Self.fActions.Left := aReward;
   if aReward = Constants.Punishment then
   begin
-    isWall := True;
+    fIsWall := True;
   end;
   Self.setTable;
 
@@ -203,7 +204,7 @@ begin
       begin
         Fill.Color := TAlphaColors.Red;
       end else begin
-        if isWall then
+        if fIsWall then
         begin
           Fill.Color := TAlphaColors.Black;
         end else if getReward >= Constants.FinalReward then
@@ -237,7 +238,7 @@ end;
 
 procedure TState.setReward(const aReward: Single; const aDirection: Integer);
 begin
-  if not isWall then
+  if not fIsWall then
   begin
     case aDirection of
       0: Self.fActions.Up := aReward;

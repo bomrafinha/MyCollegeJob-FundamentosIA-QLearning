@@ -63,7 +63,7 @@ begin
   Result := True;
   for state in Self do
   begin
-    if not state.hasFullRewards then
+    if ((not state.hasFullRewards) and (not state.IsWall)) then
     begin
       Result := False;
       Exit;
