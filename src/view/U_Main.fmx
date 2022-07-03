@@ -20,6 +20,7 @@ object MainView: TMainView
     Size.PlatformDefault = False
     TabOrder = 0
     object sStepByStep: TSwitch
+      Enabled = False
       IsChecked = True
       Position.X = 128.000000000000000000
       Position.Y = 48.000000000000000000

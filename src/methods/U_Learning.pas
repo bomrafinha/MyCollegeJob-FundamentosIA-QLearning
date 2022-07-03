@@ -95,7 +95,7 @@ begin
       direction := generateDirection();
       changeState(getDirection(direction), direction);
     end else begin
-      changeState(getDirection(fCurrentState.getRewardDirection), direction);
+      changeState(getDirection(fCurrentState.getRewardDirection), fCurrentState.getRewardDirection);
     end;
   end;
 
@@ -196,7 +196,7 @@ begin
   begin
     hasRandom := False;
       case Random(100) of
-        0..69:
+        0..29:
         begin
           Result :=  Random(4); 
           hasRandom := True;
@@ -279,13 +279,19 @@ end;
 procedure TLearning.incEpisode;
 begin
   inc(fEpisodes, 1);
-  fTextEpisodes.Text := 'Episódios: ' + fEpisodes.ToString;
+  if fStepByStep.IsChecked then
+  begin
+    fTextEpisodes.Text := 'Episódios: ' + fEpisodes.ToString;
+  end;
 end;
 
 procedure TLearning.incGrandTotal;
 begin  
   inc(fGrandTotal, 1);
-  fTextMoves.Text := 'Movimentos: ' + fGrandTotal.ToString;
+  if fStepByStep.IsChecked then
+  begin
+    fTextMoves.Text := 'Movimentos: ' + fGrandTotal.ToString;
+  end;
 
 end;
 
@@ -303,9 +309,12 @@ var
 begin   
   inc(fTotalRandom, 1);  
   perRandom := (fTotalRandom * 100) / fGrandTotal;
-  perNonRandom := 100 - perRandom; 
-  fTextRandomMoves.Text := 'Aleatórios: ' + fTotalRandom.ToString + '  ( ' + FormatFloat('#0.00', perRandom) + '% )';
-  fTextNonRandomMoves.Text := 'Não Aleatórios: ' + (fGrandTotal - fTotalRandom).ToString + '  ( ' + FormatFloat('#0.00', perNonRandom) + '% )';
+  perNonRandom := 100 - perRandom;
+  if fStepByStep.IsChecked then
+  begin
+    fTextRandomMoves.Text := 'Aleatórios: ' + fTotalRandom.ToString + '  ( ' + FormatFloat('#0.00', perRandom) + '% )';
+    fTextNonRandomMoves.Text := 'Não Aleatórios: ' + (fGrandTotal - fTotalRandom).ToString + '  ( ' + FormatFloat('#0.00', perNonRandom) + '% )';
+  end;
 
 end;
 
